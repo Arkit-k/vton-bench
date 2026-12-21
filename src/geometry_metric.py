@@ -285,7 +285,7 @@ import modal  # noqa: E402 - after the GPU-free logic above, by design
 
 from train.modal_train import WEIGHTS_DIR, _load_masker, train_image, weights_volume
 
-app = modal.App("anywear-geometry")
+app = modal.App("vton-bench-geometry")
 
 
 @app.function(

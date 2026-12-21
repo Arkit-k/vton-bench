@@ -1,7 +1,8 @@
 # vton-bench
 
-Measurement tooling and findings from running **CatVTON** on serverless GPU, and
-from attempting the mask-extension method for long garments.
+Measurement tooling and findings from running **CatVTON** and **Leffa** on
+serverless GPU, from attempting the mask-extension method for long garments, and
+from measuring how differently the two models treat the mask they are given.
 
 Everything here is measured, not asserted. Where something was tried and did not
 work, that is written down with the evidence, because a published method failing
@@ -24,7 +25,7 @@ the wrong thing.
 
 → `docs/2026-12-19-geometry-metric.md`
 
-### 2. Extending the agnostic mask does not make the model fill the extra space
+### 2. Extending the agnostic mask does not make *CatVTON* fill the extra space
 
 The standard agnostic mask crops at the hip, which is the usual explanation for
 why long garments render as hip-length tops. Extending the mask to mid-thigh
@@ -50,7 +51,45 @@ is in the base model, and LoRA does not move it.
 
 → `docs/2026-12-19-thigh-mask-diagnosis.md`
 
-### 3. Measured CatVTON costs on serverless GPU
+### 3. ...but that is a property of CatVTON, not of mask-based try-on
+
+The obvious reading of finding 2 is that the thigh-mask recipe does not work.
+Running the same fixture through **Leffa** says otherwise — it is CatVTON that
+does not work.
+
+Same person, same kurta, same `hem_position` metric, only the mask category
+changed:
+
+| model | mask | `hem_position` | hem vs. body |
+|---|---|---|---|
+| CatVTON | upper-body + 69-row thigh extension | 1.244 | hip |
+| CatVTON | same, after rank-64 LoRA, 5,200 steps | 1.265 | hip |
+| Leffa | `upper_body` | **1.043** | hip (row 495 vs. hip 488) |
+| Leffa | `dresses` | **3.134** | ankle (row 863 vs. knee 652) |
+| Leffa | `upper_body`, Western cardigan control | 0.973 | hip — correctly short |
+
+Leffa fills the mask it is given, and stops where the mask stops. Legwear and
+shoes survive under `upper_body` and are repainted under `dresses`, which is
+what mask obedience looks like.
+
+So garment length is a **parameter** in one model and a **learned prior** in the
+other. Changing a string moved Leffa 2.09; a 4× adapter and 5,200 steps moved
+CatVTON 0.021 — **two orders of magnitude apart**, and the cheap lever is the
+one that works.
+
+The practical consequence: neither stock mask is right for a knee-length
+garment. `upper_body` truncates it to a top, `dresses` inflates it into a
+jumpsuit. The gap between them is where `src/thigh_mask.py` sits — which makes
+it worth testing against a mask-obedient model, having been measured as useless
+against a mask-ignoring one.
+
+**Caveat, because it is one fixture:** n=1 person, n=1 kurta, plus one Western
+control. This establishes that CatVTON's prior is not universal. It does not
+yet establish how well Leffa holds length across garments or body types.
+
+→ `docs/2026-12-21-model-bakeoff.md`
+
+### 4. Measured CatVTON costs on serverless GPU
 
 | | |
 |---|---|
@@ -62,7 +101,7 @@ is in the base model, and LoRA does not move it.
 
 → `docs/2026-12-17-catvton-modal.md`, `docs/2026-12-18-catvton-optimisation.md`
 
-### 4. Public ethnic-wear datasets are thumbnails
+### 5. Public ethnic-wear datasets are thumbnails
 
 Sampling 400 images each from two widely-cited public ethnic-wear datasets
 gives a **median short side of 173–180px**, against a 768×1024 render target.
@@ -78,6 +117,7 @@ will hit, and it is a property of the data rather than of your filter.
 | `src/thigh_mask.py` | Thigh-covering variant of CatVTON's agnostic mask |
 | `src/diagnose_mask.py` | Overlays the supplied mask's lower boundary on the render, so "the model ignored the mask" becomes a number in pixels |
 | `src/benchmark.py` | CatVTON/CatV2TON on Modal — GPU and step-count matrices, mask variants |
+| `src/bakeoff.py` | Runs Leffa (and an unfinished IDM-VTON path) on the same fixtures and metric as CatVTON, so the numbers are comparable. `leffa_control` is the mask-obedience test behind finding 3. |
 
 ### Known limitation of `hem_position`
 
@@ -110,6 +150,12 @@ you depend on these models, mirror the weights somewhere you control.
 
 `fixtures/` holds the demo images used in the measurements above, with
 provenance in `fixtures/ATTRIBUTION.md`.
+
+The kurta that findings 2 and 3 are measured on is **not** among them: it is a
+photo of a privately owned garment. `src/bakeoff.py` says so and exits with
+instructions rather than failing obscurely. Substitute any knee-length kurta
+flat-lay — but use the same one for every model you compare, or the baseline
+moves underneath the number.
 
 ## Licence
 

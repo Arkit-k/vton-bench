@@ -33,15 +33,15 @@ import modal
 # App + volume
 # ---------------------------------------------------------------------------
 
-app = modal.App("anywear-bench")
+app = modal.App("vton-bench")
 
 # Caches HF downloads across builds/runs so cold starts measure model load,
 # not the network — see brief's "Likely friction" note.
-weights_volume = modal.Volume.from_name("anywear-bench-weights", create_if_missing=True)
+weights_volume = modal.Volume.from_name("vton-bench-weights", create_if_missing=True)
 WEIGHTS_DIR = "/weights"
 
-FIXTURES_DIR = Path(__file__).parent / "fixtures"
-OUT_DIR = Path(__file__).parent / "out"
+FIXTURES_DIR = Path(__file__).parent.parent / "fixtures"
+OUT_DIR = Path(__file__).parent.parent / "out"
 
 GPUS = ["L4", "A10G"]
 VARIANTS = ["maskfree", "maskbased"]  # decision 2 in the brief

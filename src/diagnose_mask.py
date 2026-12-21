@@ -17,7 +17,7 @@ import modal
 
 from train.modal_train import DATA_DIR, WEIGHTS_DIR, _load_masker, data_volume, train_image, weights_volume
 
-app = modal.App("anywear-mask-diagnosis")
+app = modal.App("vton-bench-mask-diagnosis")
 
 _REPO_ROOT = Path(__file__).parent.parent
 _OUT_DIR = _REPO_ROOT / "train" / "out"

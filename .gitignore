@@ -3,3 +3,7 @@ __pycache__/
 .venv/
 out/
 .DS_Store
+
+# Local agent/session scratch state - never publish
+.shepherd/
+out/
