@@ -89,7 +89,43 @@ yet establish how well Leffa holds length across garments or body types.
 
 → `docs/2026-12-21-model-bakeoff.md`
 
-### 4. Measured CatVTON costs on serverless GPU
+### 4. CatVTON keeps the pose and loses the garment; Leffa does the reverse
+
+Finding 3 was about *length*. This one is about whether the model reproduces
+the garment at all, tested on the first pair with nothing else wrong with
+it: a hooded sweatshirt with a chest print and a kangaroo pocket, shot on a
+hanger against a studio backdrop, onto a seated person with one arm raised
+in warm indoor light. Both inputs passed a VLM pre-flight. Same A10G, same
+~$0.01, both at 768×1024.
+
+| | CatVTON | Leffa |
+|---|---|---|
+| hood | absent | present |
+| kangaroo pocket | absent | present, seams visible |
+| chest print | illegible smudge | legible |
+| raglan seams | absent | visible |
+| lighting | flat studio paste | matched to the scene |
+| face, glasses, raised arm | preserved | preserved |
+| seated lean | preserved | altered to hand-on-hip |
+| background | table repainted (mask overran torso) | preserved |
+
+CatVTON rendered *a grey top*. Leffa rendered *that hoodie*, and moved the
+subject's free hand to do it. Independent benchmarking (ionio.ai, 160 pairs,
+Dec 2026) describes the same split: CatVTON "flattens textures into generic
+surfaces" but is "the only model you can trust to preserve a non-standard
+pose."
+
+So the two models fail on orthogonal axes, and which failure you can live
+with depends on the product. For try-on the garment is the point.
+
+The fixtures for this one are not published: the person photo is an
+editorial image of a named individual and the garment shot's provenance is
+unknown. The comparison reproduces with any hanger shot of a printed hoodie
+and any seated, arm-raised subject.
+
+→ `docs/2026-12-23-leffa-hoodie.md`
+
+### 5. Measured CatVTON costs on serverless GPU
 
 | | |
 |---|---|
@@ -101,7 +137,7 @@ yet establish how well Leffa holds length across garments or body types.
 
 → `docs/2026-12-17-catvton-modal.md`, `docs/2026-12-18-catvton-optimisation.md`
 
-### 5. Public ethnic-wear datasets are thumbnails
+### 6. Public ethnic-wear datasets are thumbnails
 
 Sampling 400 images each from two widely-cited public ethnic-wear datasets
 gives a **median short side of 173–180px**, against a 768×1024 render target.
